@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA Solver Pro - ENS Yaoundé I</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 { font-size: 32px; font-weight: 700; }
+        .header p { opacity: 0.9; margin-top: 5px; }
+
+        .main-content { display: flex; min-height: 600px; }
+
+        .logo-container {
+           display: flex;         /* Active le mode Flexbox */
+           align-items: center;   /* Aligne verticalement le logo et le texte */
+           gap: 15px;             /* Ajoute un espace entre le logo et le titre */
+        }
+
+        .logo {
+           width: 50px;           /* Ajuste la taille de ton logo */
+           height: auto;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .content-area { flex: 1; padding: 30px; overflow-y: auto; max-height: 800px; }
+
+        .chat-area {
+            width: 350px;
+            background: #f8f9fa;
+            border-left: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-btn {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: none;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            text-align: left;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .btn-solve {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .btn-solve:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-solve:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 20px;
+        }
+
+        .result-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #667eea;
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            margin: 20px 0;
+            word-break: break-all;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .metric-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .metric-box .label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .metric-box .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .steps-container { margin-top: 20px; }
+
+        .step-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .step-item .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: 700;
+            margin-right: 10px;
+        }
+
+        .step-item .step-desc { font-weight: 600; margin-bottom: 5px; }
+        .step-item .step-details { font-size: 13px; color: #666; white-space: pre-wrap; }
+
+        .iterations-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .iterations-table th,
+        .iterations-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .iterations-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        .plot-container { margin-top: 20px; text-align: center; }
+        .plot-container img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            font-weight: 600;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 500px;
+        }
+
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            max-width: 90%;
+        }
+
+        .chat-message.ai {
+            background: #e8f0fe;
+            margin-right: auto;
+        }
+
+        .chat-message.user {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+        }
+
+        .chat-input-area {
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .chat-input-area input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .settings-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .settings-section h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .setting-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .setting-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+        }
+
+        .toggle-btns {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .error-box {
+            background: #fee;
+            border: 2px solid #fcc;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .loader {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loader::after {
+            content: "";
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .export-btn {
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .export-btn:hover { background: #218838; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 900px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover { color: #000; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo-container">
+                <img src="../static/img11.jpg" alt="Logo de mon site" class="logo">
+                <h1>NOVA Solver Pro</h1>
+                <p>ENS Yaoundé I - Analyse Numérique Avancée</p>
+            </div>
+            <div>
+                <button onclick="toggleDocs()" style="padding: 10px 20px; background: rgba(255,255,255,0.2); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">📚 Documentation</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <button class="nav-btn active" onclick="switchTab('linear')">🔢 Systèmes Linéaires</button>
+                <button class="nav-btn" onclick="switchTab('nonlinear')">📈 Équations f(x)=0</button>
+                <button class="nav-btn" onclick="switchTab('calculus')">∫ Intégration & EDO</button>
+
+                <!-- Settings -->
+                <div class="settings-section">
+                    <h3>⚙️ Paramètres</h3>
+                    <div class="setting-item">
+                        <input type="checkbox" id="showSteps" checked>
+                        <label for="showSteps">Afficher les étapes</label>
+                    </div>
+                    <div class="setting-item">
+                        <input type="checkbox" id="ieee754">
+                        <label for="ieee754">Format IEEE 754</label>
+                    </div>
+                    <div class="form-group">
+                        <label>Fournisseur IA</label>
+                        <select id="aiProvider">
+                            <option value="claude">Claude (Anthropic)</option>
+                            <option value="gpt">ChatGPT (OpenAI)</option>
+                            <option value="gemini">Gemini (Google)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Tab: Linear Systems -->
+                <div id="tab-linear" class="tab-content active">
+                    <div class="card">
+                        <h2>Systèmes Linéaires</h2>
+                        
+                        <div class="toggle-btns">
+                            <button class="toggle-btn active" onclick="setInputType('matrix')">Format Matriciel</button>
+                            <button class="toggle-btn" onclick="setInputType('system')">Système d'Équations</button>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Méthode de Résolution</label>
+                            <select id="linear-method">
+                                <option value="gauss">Pivot de Gauss - Élimination gaussienne</option>
+                                <option value="lu">Décomposition LU - Factorisation A = LU</option>
+                                <option value="cholesky">Cholesky - Matrices symétriques</option>
+                                <option value="qr">Décomposition QR - Factorisation orthogonale</option>
+                                <option value="cramer">Règle de Cramer - Méthode des déterminants</option>
+                                <option value="jacobi">Jacobi - Méthode itérative</option>
+                                <option value="gauss-seidel">Gauss-Seidel - Itérative améliorée</option>
+                            </select>
+                        </div>
+
+                        <div id="matrix-input" class="input-section">
+                            <div class="form-group">
+                                <label>Matrice A (format JSON)</label>
+                                <textarea id="matrixA" rows="4">[[4, 1, 2], [1, 5, 1], [2, 1, 3]]</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Vecteur b</label>
+                                <input type="text" id="vectorB" value="[1, 2, 3]">
+                            </div>
+                        </div>
+
+                        <div id="system-input" class="input-section" style="display: none;">
+                            <div class="form-group">
+                                <label>Système d'Équations (une par ligne)</label>
+                                <textarea id="systemText" rows="5" placeholder="4x + y + 2z = 1&#10;x + 5y + z = 2&#10;2x + y + 3z = 3">4x + y + 2z = 1
+x + 5y + z = 2
+2x + y + 3z = 3</textarea>
+                            </div>
+                        </div>
+
+                        <button class="btn-solve" onclick="solveLinear()">🚀 Résoudre le Système</button>
+                    </div>
+                </div>
+
+                <!-- Tab: Nonlinear Equations -->
+                <div id="tab-nonlinear" class="tab-content">
+                    <div class="card">
+                        <h2>Équations Non-Linéaires f(x) = 0</h2>
+
+                        <div class="form-group">
+                            <label>Fonction f(x)</label>
+                            <input type="text" id="nl-func" value="x**2 - 2" placeholder="x**2 - 2">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Méthode</label>
+                            <select id="nl-method">
+                                <option value="newton">Newton-Raphson - Convergence quadratique</option>
+                                <option value="dichotomie">Dichotomie - Méthode par intervalles</option>
+                                <option value="secante">Sécante - Sans calcul de dérivée</option>
+                                <option value="point-fixe">Point Fixe - x = g(x)</option>
+                                <option value="brent">Brent - Hybride robuste</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Intervalle a</label>
+                                <input type="number" id="nl-a" value="0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Intervalle b</label>
+                                <input type="number" id="nl-b" value="2" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>x₀ initial</label>
+                                <input type="number" id="nl-x0" value="1" step="0.1">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Tolérance</label>
+                                <input type="text" id="nl-tol" value="1e-6">
+                            </div>
+                            <div class="form-group">
+                                <label>Itérations max</label>
+                                <input type="number" id="nl-maxiter" value="50">
+                            </div>
+                        </div>
+
+                        <button class="btn-solve" onclick="solveNonLinear()">📊 Calculer & Tracer</button>
+                    </div>
+                </div>
+
+                <!-- Tab: Calculus -->
+                <div id="tab-calculus" class="tab-content">
+                    <div class="card">
+                        <h2>Intégration Numérique & EDO</h2>
+
+                        <div class="form-group">
+                            <label>Fonction</label>
+                            <input type="text" id="calc-func" value="sin(x)" placeholder="sin(x)">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Méthode</label>
+                            <select id="calc-method">
+                                <option value="simpson">Simpson - Intégration numérique</option>
+                                <option value="trapeze">Trapèzes - Intégration par trapèzes</option>
+                                <option value="rectangle">Rectangles - Méthode des rectangles</option>
+                                <option value="rk4">Runge-Kutta 4 - EDO ordre 4</option>
+                                <option value="euler">Euler - EDO ordre 1</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Borne a</label>
+                                <input type="number" id="calc-a" value="0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Borne b</label>
+                                <input type="number" id="calc-b" value="3.14159" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Subdivisions n</label>
+                                <input type="number" id="calc-steps" value="100">
+                            </div>
+                        </div>
+
+                        <button class="btn-solve" onclick="solveCalculus()">∫ Intégrer / Résoudre EDO</button>
+                    </div>
+                </div>
+
+                <!-- Results Area -->
+                <div id="results" style="display: none;"></div>
+            </div>
+
+            <!-- Chat Area -->
+            <div class="chat-area">
+                <div class="chat-header">💬 Assistant IA</div>
+                <div class="chat-messages" id="chat-messages">
+                    <div class="chat-message ai">
+                        Bonjour ! Je suis votre assistant IA pour NOVA Solver. Posez-moi vos questions sur les méthodes numériques.
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chat-input" placeholder="Posez votre question..." onkeypress="if(event.key==='Enter') sendMessage()">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Documentation Modal -->
+    <div id="docsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="toggleDocs()">&times;</span>
+            <h2 style="color: #667eea; margin-bottom: 20px;">📚 Documentation des Méthodes</h2>
+            
+            <h3 style="color: #667eea; margin-top: 20px;">Pivot de Gauss</h3>
+            <p><strong>Théorie:</strong> Transforme le système Ax = b en système triangulaire supérieur.</p>
+            <p><strong>Complexité:</strong> O(n³)</p>
+            <p><strong>Avantages:</strong> Simple, universelle, méthode directe</p>
+            
+            <h3 style="color: #667eea; margin-top: 20px;">Décomposition LU</h3>
+            <p><strong>Théorie:</strong> Factorise A = LU (triangulaire inf. × triangulaire sup.)</p>
+            <p><strong>Complexité:</strong> O(n³) factorisation, O(n²) par système</p>
+            <p><strong>Avantages:</strong> Efficace pour plusieurs systèmes avec même A</p>
+            
+            <h3 style="color: #667eea; margin-top: 20px;">Newton-Raphson</h3>
+            <p><strong>Théorie:</strong> x_{n+1} = x_n - f(x_n)/f'(x_n)</p>
+            <p><strong>Convergence:</strong> Quadratique près de la racine</p>
+            <p><strong>Attention:</strong> Nécessite la dérivée, peut diverger</p>
+            
+            <h3 style="color: #667eea; margin-top: 20px;">Simpson</h3>
+            <p><strong>Théorie:</strong> Intégration par approximation parabolique</p>
+            <p><strong>Ordre:</strong> 4 (erreur en h⁴)</p>
+            <p><strong>Précision:</strong> Bien supérieure aux trapèzes</p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://desktop-yvana:5000/';
+        let currentInputType = 'matrix';
+        let lastResult = null;
+
+        console.log('NOVA Solver chargé avec succès!');
+
+        function switchTab(tabName) {
+            console.log('Changement vers tab:', tabName);
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            event.target.classList.add('active');
+            document.getElementById('results').style.display = 'none';
+        }
+
+        function setInputType(type) {
+            console.log('Changement type entrée:', type);
+            currentInputType = type;
+            document.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (type === 'matrix') {
+                document.getElementById('matrix-input').style.display = 'block';
+                document.getElementById('system-input').style.display = 'none';
+            } else {
+                document.getElementById('matrix-input').style.display = 'none';
+                document.getElementById('system-input').style.display = 'block';
+            }
+        }
+
+        async function solveLinear() {
+            console.log('Démarrage résolution système linéaire...');
+            const data = {
+                module: 'linear',
+                method: document.getElementById('linear-method').value,
+                inputType: currentInputType,
+                showSteps: document.getElementById('showSteps').checked,
+                ieee754: document.getElementById('ieee754').checked
+            };
+            
+            if (currentInputType === 'matrix') {
+                data.matrixA = document.getElementById('matrixA').value;
+                data.vectorB = document.getElementById('vectorB').value;
+            } else {
+                data.systemText = document.getElementById('systemText').value;
+            }
+            
+            console.log('Données envoyées:', data);
+            await solveProblem(data);
+        }
+
+        async function solveNonLinear() {
+            console.log('Démarrage résolution non-linéaire...');
+            const data = {
+                module: 'nonlinear',
+                method: document.getElementById('nl-method').value,
+                func: document.getElementById('nl-func').value,
+                a: document.getElementById('nl-a').value,
+                b: document.getElementById('nl-b').value,
+                x0: document.getElementById('nl-x0').value,
+                x1: parseFloat(document.getElementById('nl-x0').value) + 0.5,
+                tolerance: document.getElementById('nl-tol').value,
+                maxIter: document.getElementById('nl-maxiter').value,
+                showSteps: document.getElementById('showSteps').checked
+            };
+            console.log('Données envoyées:', data);
+            await solveProblem(data);
+        }
+
+        async function solveCalculus() {
+            console.log('Démarrage calcul intégration/EDO...');
+            const data = {
+                module: 'calculus',
+                method: document.getElementById('calc-method').value,
+                func: document.getElementById('calc-func').value,
+                a: document.getElementById('calc-a').value,
+                b: document.getElementById('calc-b').value,
+                steps: document.getElementById('calc-steps').value,
+                y0: 0,
+                showSteps: document.getElementById('showSteps').checked
+            };
+            console.log('Données envoyées:', data);
+            await solveProblem(data);
+        }
+
+        async function solveProblem(data) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<div class="loader"></div>';
+            resultsDiv.style.display = 'block';
+            
+            try {
+                console.log('Envoi requête à:', API_URL + '/solve');
+                const response = await fetch('/solve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                console.log('Réponse reçue, status:', response.status);
+                const result = await response.json();
+                console.log('Résultat:', result);
+                
+                if (result.success) {
+                    lastResult = result;
+                    displayResults(result);
+                } else {
+                    displayError(result.error || 'Erreur inconnue');
+                }
+            } catch (error) {
+                console.error('Erreur complète:', error);
+                displayError('Erreur de connexion: ' + error.message + '. Vérifiez que le serveur Flask est démarré (python app.py)');
+            }
+        }
+
+        function displayResults(result) {
+            console.log('Affichage des résultats');
+            const resultsDiv = document.getElementById('results');
+            let html = '<div class="result-card"><h2>✅ Résultats</h2>';
+            
+            html += '<div class="result-value">';
+            if (Array.isArray(result.solution)) {
+                html += 'x = [' + result.solution.map(v => typeof v === 'number' ? v.toFixed(6) : v).join(', ') + ']';
+            } else {
+                html += 'x = ' + (typeof result.solution === 'number' ? result.solution.toFixed(8) : result.solution);
+            }
+            html += '</div>';
+            
+            html += '<div style="text-align: center; margin: 20px 0;">';
+            html += '<button class="export-btn" onclick="exportLatex()">📄 Export LaTeX</button>';
+            html += '<button class="export-btn" onclick="exportJSON()">💾 Export JSON</button>';
+            html += '</div>';
+            
+            if (result.metrics) {
+                html += '<div class="metrics-grid">';
+                for (const [key, value] of Object.entries(result.metrics)) {
+                    const labels = {
+                        'determinant': 'Déterminant',
+                        'condition': 'Conditionnement',
+                        'norm': 'Norme',
+                        'rank': 'Rang',
+                        'num_iterations': 'Itérations'
+                    };
+                    html += `<div class="metric-box">
+                        <div class="label">${labels[key] || key}</div>
+                        <div class="value">${typeof value === 'number' ? value.toFixed(4) : value}</div>
+                    </div>`;
+                }
+                html += '</div>';
+            }
+            
+            if (result.plot) {
+                html += '<div class="plot-container"><h3>📊 Visualisation</h3>';
+                html += `<img src="data:image/png;base64,${result.plot}" alt="Graphique">`;
+                html += '</div>';
+            }
+            
+            if (result.iterations && result.iterations.length > 0) {
+                html += '<h3 style="margin-top: 20px;">📈 Convergence des Itérations</h3>';
+                html += '<table class="iterations-table">';
+                html += '<thead><tr><th>Itération</th><th>xₙ</th><th>f(xₙ)</th><th>Erreur</th></tr></thead><tbody>';
+                result.iterations.slice(0, 15).forEach(it => {
+                    const xVal = typeof it.x === 'number' ? it.x.toFixed(6) : (Array.isArray(it.x) ? it.x.map(v => v.toFixed(3)).join(', ') : '-');
+                    html += `<tr>
+                        <td>${it.iter}</td>
+                        <td>${xVal}</td>
+                        <td>${it.fx ? it.fx.toExponential(2) : '-'}</td>
+                        <td>${it.error.toExponential(2)}</td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+            }
+            
+            if (result.steps && result.steps.length > 0) {
+                html += '<div class="steps-container"><h3>📝 Détail des Étapes</h3>';
+                result.steps.forEach(step => {
+                    html += `<div class="step-item">
+                        <span class="step-number">${step.step}</span>
+                        <div style="display: inline-block; width: calc(100% - 50px); vertical-align: top;">
+                            <div class="step-desc">${step.desc}</div>
+                            <div class="step-details">${step.details}</div>
+                        </div>
+                    </div>`;
+                });
+                html += '</div>';
+            }
+            
+            if (result.ieee754) {
+                html += '<div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 10px;">';
+                html += '<h3>🔢 Représentation IEEE 754</h3>';
+                html += `<p><strong>Binaire:</strong> <code>${result.ieee754.binary}</code></p>`;
+                html += `<p><strong>Signe:</strong> ${result.ieee754.sign}</p>`;
+                html += `<p><strong>Exposant:</strong> ${result.ieee754.exponent}</p>`;
+                html += `<p><strong>Mantisse:</strong> ${result.ieee754.mantissa}</p>`;
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+        }
+
+        function displayError(error) {
+            console.error('Affichage erreur:', error);
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = `
+                <div class="error-box">
+                    <h3>❌ Erreur</h3>
+                    <p>${error}</p>
+                    <p style="margin-top: 10px; font-size: 13px;">
+                        <strong>Solutions possibles:</strong><br>
+                        • Vérifiez que le serveur Flask est démarré (python app.py)<br>
+                        • Vérifiez le format de vos données d'entrée<br>
+                        • Pour Cholesky: la matrice doit être symétrique définie positive<br>
+                        • Pour Jacobi/Gauss-Seidel: la matrice doit être à diagonale dominante
+                    </p>
+                </div>
+            `;
+            resultsDiv.style.display = 'block';
+        }
+
+        async function sendMessage() {
+            console.log('Envoi message IA...');
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML += `<div class="chat-message user">${message}</div>`;
+            input.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: message,
+                        provider: document.getElementById('aiProvider').value
+                    })
+                });
+                
+                const result = await response.json();
+                console.log('Réponse IA:', result);
+                
+                if (result.success) {
+                    chatMessages.innerHTML += `<div class="chat-message ai">${result.response}</div>`;
+                } else {
+                    chatMessages.innerHTML += `<div class="chat-message ai">Erreur: ${result.error}</div>`;
+                }
+            } catch (error) {
+                console.error('Erreur chat:', error);
+                chatMessages.innerHTML += `<div class="chat-message ai">Erreur de connexion au serveur.</div>`;
+            }
+            
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function toggleDocs() {
+            const modal = document.getElementById('docsModal');
+            modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('docsModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        function exportLatex() {
+            if (!lastResult) {
+                alert('Aucun résultat à exporter');
+                return;
+            }
+            
+            let latex = `\\documentclass{article}
+\\usepackage{amsmath}
+\\usepackage[utf8]{inputenc}
+\\begin{document}
+
+\\section{Résultats NOVA Solver}
+
+\\subsection{Méthode: ${lastResult.method}}
+
+\\textbf{Solution:}
+\\begin{equation}
+x = ${Array.isArray(lastResult.solution) ? '\\begin{bmatrix}' + lastResult.solution.join(' \\\\ ') + '\\end{bmatrix}' : lastResult.solution}
+\\end{equation}
+
+\\end{document}`;
+            
+            const blob = new Blob([latex], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'nova-results.tex';
+            a.click();
+            console.log('Export LaTeX effectué');
+        }
+
+        function exportJSON() {
+            if (!lastResult) {
+                alert('Aucun résultat à exporter');
+                return;
+            }
+            
+            const blob = new Blob([JSON.stringify(lastResult, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'nova-results.json';
+            a.click();
+            console.log('Export JSON effectué');
+        }
+
+        // Message de démarrage
+        console.log('Tous les événements sont configurés. Interface prête!');
+        console.log('API URL configurée:', API_URL);
+    </script>
+</body>
+</html>
